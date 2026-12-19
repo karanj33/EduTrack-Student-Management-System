@@ -357,6 +357,40 @@ const run = async () => {
     `${res.status} + students=${res.body.stats && res.body.stats.totalStudents} branches=${res.body.stats && res.body.stats.totalBranches}`,
     statsOk);
 
+  // ---------- Extra: Late and Leave attendance statuses ----------
+  res = await request(app).post('/api/attendance/bulk').set('Authorization', `Bearer ${teacherToken}`).send({
+    branchId, academicYear: 'First Year', section: 'A', attendanceDate: today,
+    records: [
+      { studentId, status: 'Late' },
+      { studentId: secondStudentId, status: 'Leave' },
+    ],
+  });
+  const lateLeaveCount = await Attendance.countDocuments({ attendanceDate: new Date(today + 'T00:00:00.000Z') });
+  record(28, 'Late and Leave statuses are saved without duplicates', '200 + 2 records',
+    `saved=${res.body.saved} + records=${lateLeaveCount}`,
+    res.status === 200 && res.body.saved === 2 && lateLeaveCount === 2);
+
+  // ---------- Extra: individual attendance editing ----------
+  const recordToEdit = await Attendance.findOne({ studentId, attendanceDate: new Date(today + 'T00:00:00.000Z') });
+  res = await request(app).put(`/api/attendance/${recordToEdit._id}`).set('Authorization', `Bearer ${teacherToken}`)
+    .send({ status: 'Absent' });
+  record(29, 'Teacher can edit previously saved attendance', '200 + status=Absent',
+    `${res.status} + status=${res.body.record && res.body.record.status}`,
+    res.status === 200 && res.body.record.status === 'Absent');
+
+  // ---------- Extra: invalid attendance status and student isolation ----------
+  res = await request(app).post('/api/attendance/bulk').set('Authorization', `Bearer ${teacherToken}`).send({
+    branchId, academicYear: 'First Year', section: 'A', attendanceDate: today,
+    records: [{ studentId, status: 'Unknown' }],
+  });
+  const invalidStatusRejected = res.status === 400;
+  const ownAttendance = await request(app).get('/api/student/attendance').set('Authorization', `Bearer ${studentToken}`);
+  const allOwnRecords = ownAttendance.body.records.every((record) => record.studentId && record.studentId.toString() === studentId);
+  record(30, 'Invalid statuses are rejected and student attendance is isolated',
+    '400 + only own student records',
+    `invalidStatus=${res.status} + ownRecords=${allOwnRecords}`,
+    invalidStatusRejected && ownAttendance.status === 200 && allOwnRecords);
+
   // ---------- Summary ----------
   const passed = results.filter((r) => r.pass).length;
   console.log(`\n========================================`);

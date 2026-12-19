@@ -49,12 +49,15 @@ const TeacherDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total Students" value={stats.totalStudents} icon="◉" accent="bg-navy-700" />
         <StatCard label="Total Branches" value={stats.totalBranches} icon="⬡" accent="bg-navy-600" />
         <StatCard label="Total Teachers" value={stats.totalTeachers} icon="◐" accent="bg-navy-500" />
         <StatCard label="Present Today" value={stats.presentToday} icon="✓" accent="bg-emerald-600" />
         <StatCard label="Absent Today" value={stats.absentToday} icon="✕" accent="bg-red-500" />
+        <StatCard label="Late Today" value={stats.lateToday} icon="◷" accent="bg-amber-500" />
+        <StatCard label="Leave Today" value={stats.leaveToday} icon="◌" accent="bg-sky-500" />
+        <StatCard label="Today Total" value={stats.totalToday} icon="▦" accent="bg-slate-700" />
         <StatCard label="Overall Attendance" value={`${stats.overallAttendance}%`} icon="%" accent="bg-navy-800" />
       </div>
 
@@ -103,6 +106,24 @@ const TeacherDashboard = () => {
             <EnrollmentChart data={charts.enrollmentOverview} />
           ) : (
             <p className="py-10 text-center text-sm text-slate-500">No enrollment data yet.</p>
+          )}
+        </div>
+        <div className="card p-5 xl:col-span-2">
+          <h3 className="mb-4 text-base font-bold text-navy-900">Branch-wise Attendance Percentage</h3>
+          {charts.branchAttendance?.length > 0 ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {charts.branchAttendance.map((branch) => (
+                <div key={`${branch.branchCode}-${branch.branchName}`} className="rounded-lg border border-slate-200 p-4">
+                  <p className="text-sm font-semibold text-navy-900">{branch.branchName}</p>
+                  <p className="mt-1 text-2xl font-bold text-navy-800">{Number(branch.percentage).toFixed(2)}%</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {branch.present} present · {branch.late} late · {branch.total} records
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-10 text-center text-sm text-slate-500">No branch attendance recorded yet.</p>
           )}
         </div>
       </div>

@@ -33,6 +33,8 @@ const StudentAttendance = () => {
         <StatCard label="Attendance %" value={`${summary.percentage}%`} icon="%" accent="bg-navy-800" />
         <StatCard label="Present Days" value={summary.presentDays} icon="✓" accent="bg-emerald-600" />
         <StatCard label="Absent Days" value={summary.absentDays} icon="✕" accent="bg-red-500" />
+        <StatCard label="Late Days" value={summary.lateDays} icon="◷" accent="bg-amber-500" />
+        <StatCard label="Leave Days" value={summary.leaveDays} icon="◌" accent="bg-sky-500" />
         <StatCard label="Total Recorded" value={summary.totalDays} icon="▦" accent="bg-navy-600" />
       </div>
 

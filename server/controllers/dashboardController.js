@@ -16,20 +16,24 @@ const { buildStudentNoticeFilter } = require('../utils/noticeUtils');
 const teacherDashboard = asyncHandler(async (req, res) => {
   const today = normalizeToDay(new Date());
 
-  const [totalStudents, totalBranches, totalTeachers, presentToday, absentToday] = await Promise.all([
+  const [totalStudents, totalBranches, totalTeachers, presentToday, absentToday, lateToday, leaveToday] = await Promise.all([
     Student.countDocuments({ isArchived: false }),
     Branch.countDocuments(),
     User.countDocuments({ role: 'teacher', isActive: true }),
     Attendance.countDocuments({ attendanceDate: today, status: 'Present' }),
     Attendance.countDocuments({ attendanceDate: today, status: 'Absent' }),
+    Attendance.countDocuments({ attendanceDate: today, status: 'Late' }),
+    Attendance.countDocuments({ attendanceDate: today, status: 'Leave' }),
   ]);
 
   // Overall attendance across all recorded days.
   const statusCounts = await Attendance.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
   const presentTotal = (statusCounts.find((s) => s._id === 'Present') || {}).count || 0;
   const absentTotal = (statusCounts.find((s) => s._id === 'Absent') || {}).count || 0;
-  const overallTotal = presentTotal + absentTotal;
-  const overallPercentage = overallTotal === 0 ? 0 : Math.round((presentTotal / overallTotal) * 10000) / 100;
+  const lateTotal = (statusCounts.find((s) => s._id === 'Late') || {}).count || 0;
+  const leaveTotal = (statusCounts.find((s) => s._id === 'Leave') || {}).count || 0;
+  const overallTotal = presentTotal + absentTotal + lateTotal + leaveTotal;
+  const overallPercentage = overallTotal === 0 ? 0 : Math.round(((presentTotal + lateTotal) / overallTotal) * 10000) / 100;
 
   // Branch-wise student distribution.
   const branchDistribution = await Student.aggregate([
@@ -53,6 +57,44 @@ const teacherDashboard = asyncHandler(async (req, res) => {
       },
     },
     { $sort: { students: -1 } },
+  ]);
+
+  const branchAttendance = await Attendance.aggregate([
+    {
+      $group: {
+        _id: '$branchId',
+        total: { $sum: 1 },
+        present: { $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] } },
+        late: { $sum: { $cond: [{ $eq: ['$status', 'Late'] }, 1, 0] } },
+      },
+    },
+    {
+      $lookup: {
+        from: 'branches',
+        localField: '_id',
+        foreignField: '_id',
+        as: 'branch',
+      },
+    },
+    { $unwind: { path: '$branch', preserveNullAndEmptyArrays: true } },
+    {
+      $project: {
+        _id: 0,
+        branchName: { $ifNull: ['$branch.branchName', 'Unknown'] },
+        branchCode: { $ifNull: ['$branch.branchCode', ''] },
+        present: 1,
+        late: 1,
+        total: 1,
+        percentage: {
+          $cond: [
+            { $eq: ['$total', 0] },
+            0,
+            { $multiply: [{ $divide: [{ $add: ['$present', '$late'] }, '$total'] }, 100] },
+          ],
+        },
+      },
+    },
+    { $sort: { branchName: 1 } },
   ]);
 
   // Monthly attendance overview (last 6 months, including current).
@@ -83,13 +125,17 @@ const teacherDashboard = asyncHandler(async (req, res) => {
     const label = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
     const present = (monthlyRaw.find((m) => m._id.year === year && m._id.month === month && m._id.status === 'Present') || {}).count || 0;
     const absent = (monthlyRaw.find((m) => m._id.year === year && m._id.month === month && m._id.status === 'Absent') || {}).count || 0;
-    monthlyAttendance.push({ month: label, year, present, absent });
+    const late = (monthlyRaw.find((m) => m._id.year === year && m._id.month === month && m._id.status === 'Late') || {}).count || 0;
+    const leave = (monthlyRaw.find((m) => m._id.year === year && m._id.month === month && m._id.status === 'Leave') || {}).count || 0;
+    monthlyAttendance.push({ month: label, year, present, absent, late, leave });
   }
 
   // Present vs absent distribution.
   const presentVsAbsent = [
     { name: 'Present', value: presentTotal },
     { name: 'Absent', value: absentTotal },
+    { name: 'Late', value: lateTotal },
+    { name: 'Leave', value: leaveTotal },
   ];
 
   // Student enrollment overview (by academic year).
@@ -115,10 +161,14 @@ const teacherDashboard = asyncHandler(async (req, res) => {
       totalTeachers,
       presentToday,
       absentToday,
+      lateToday,
+      leaveToday,
+      totalToday: presentToday + absentToday + lateToday + leaveToday,
       overallAttendance: overallPercentage,
     },
     charts: {
       branchDistribution,
+      branchAttendance,
       monthlyAttendance,
       presentVsAbsent,
       enrollmentOverview,

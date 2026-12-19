@@ -10,8 +10,8 @@ authentication, or business logic.
 - **Test file:** `server/tests/api.test.js`
 - **Run command:** `cd server && npm test`
 - **Last executed run:** 2026-12-19 (Node.js v22.19.0)
-- **Result:** **27 / 27 tests passed** (the 23 required assessment tests plus
-  4 additional security/validation tests)
+- **Result:** **30 / 30 tests passed** (the assessment workflow suite plus
+  attendance, security and validation coverage)
 
 Each test below records the test case, the expected result, the actual result
 observed during the run, and the verdict. Raw machine-readable results are
@@ -25,6 +25,24 @@ written to `server/tests/results.json` on every run.
 - **Test case:** `POST /api/auth/login` with the seeded teacher email/password.
 - **Expected:** HTTP 200, a JWT token, and `user.role === "teacher"`.
 - **Actual:** `200 + token=true + role=teacher`
+- **Result:** ✅ PASS
+
+### TEST 28 — Late and Leave statuses are saved without duplicates
+- **Test case:** Save Late and Leave for two students on the same date.
+- **Expected:** HTTP 200 and exactly two records for the date.
+- **Actual:** `saved=2 + records=2`
+- **Result:** ✅ PASS
+
+### TEST 29 — Teacher can edit previously saved attendance
+- **Test case:** Update an existing attendance record from Late to Absent.
+- **Expected:** HTTP 200 with Absent persisted.
+- **Actual:** `200 + status=Absent`
+- **Result:** ✅ PASS
+
+### TEST 30 — Invalid statuses are rejected and student attendance is isolated
+- **Test case:** Submit an unknown status and call `/api/student/attendance`.
+- **Expected:** HTTP 400 for the unknown status; student receives only own records.
+- **Actual:** `invalidStatus=400 + ownRecords=true`
 - **Result:** ✅ PASS
 
 ### TEST 2 — Invalid login credentials are rejected
@@ -209,6 +227,9 @@ written to `server/tests/results.json` on every run.
   and re-read by ID.
 - Live attendance, examination, marks and published-exam records were re-read
   after a backend restart.
+- Live Present/Late/Leave/Absent API behavior and the `/attendance/report`
+  endpoint were verified against Atlas. A Late record was edited to Leave,
+  then remained Leave after a backend restart.
 - Automatic integration tests remain isolated from Atlas and use
   `mongodb-memory-server`.
 

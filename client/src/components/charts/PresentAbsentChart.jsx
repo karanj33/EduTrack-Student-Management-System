@@ -1,6 +1,6 @@
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
-const COLORS = { Present: '#1735b3', Absent: '#f87171' };
+const COLORS = { Present: '#1735b3', Absent: '#f87171', Late: '#f59e0b', Leave: '#38bdf8' };
 
 /** Present vs absent distribution (donut chart). */
 const PresentAbsentChart = ({ data }) => (

@@ -23,6 +23,8 @@ const SAMPLE_BRANCHES = [
   { branchName: 'Electrical and Electronics Engineering', branchCode: 'EEE', description: 'Electrical and Electronics Engineering' },
   { branchName: 'Mechanical Engineering', branchCode: 'ME', description: 'Mechanical Engineering' },
   { branchName: 'Civil Engineering', branchCode: 'CE', description: 'Civil Engineering' },
+  { branchName: 'Computer Science and Business Systems', branchCode: 'CSM', description: 'Computer Science and Business Systems' },
+  { branchName: 'Computer Science and Design', branchCode: 'CSD', description: 'Computer Science and Design' },
 ];
 
 const seed = async () => {

@@ -6,6 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import Spinner from '../../components/common/Spinner';
 import EmptyState from '../../components/common/EmptyState';
 import Badge from '../../components/common/Badge';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { ACADEMIC_YEARS, SECTIONS } from '../../utils/constants';
 import { formatDate, todayInputValue } from '../../utils/format';
 
@@ -28,8 +29,9 @@ const AttendanceManagement = () => {
   // History state
   const [history, setHistory] = useState([]);
   const [historySummary, setHistorySummary] = useState(null);
-  const [historyFilters, setHistoryFilters] = useState({ from: '', to: '', branchId: '', search: '' });
+  const [historyFilters, setHistoryFilters] = useState({ date: '', from: '', to: '', branchId: '', search: '' });
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [confirmSave, setConfirmSave] = useState(false);
 
   useEffect(() => {
     branchService
@@ -71,11 +73,15 @@ const AttendanceManagement = () => {
 
   const setAll = (status) => setRows((prev) => prev.map((r) => ({ ...r, status })));
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (rows.length === 0) {
       toast.error('No students to save attendance for.');
       return;
     }
+    setConfirmSave(true);
+  };
+
+  const confirmAndSave = async () => {
     setSaving(true);
     try {
       const data = await attendanceService.bulkSave({
@@ -86,6 +92,7 @@ const AttendanceManagement = () => {
         records: rows.map((r) => ({ studentId: r.studentId, status: r.status })),
       });
       toast.success(data.message);
+      setConfirmSave(false);
     } catch (err) {
       toast.error(apiErrorMessage(err, 'Could not save attendance.'));
     } finally {
@@ -97,6 +104,7 @@ const AttendanceManagement = () => {
     setLoadingHistory(true);
     try {
       const params = {};
+      if (historyFilters.date) params.date = historyFilters.date;
       if (historyFilters.from) params.from = historyFilters.from;
       if (historyFilters.to) params.to = historyFilters.to;
       if (historyFilters.branchId) params.branchId = historyFilters.branchId;
@@ -144,6 +152,16 @@ const AttendanceManagement = () => {
           Attendance History
         </button>
       </div>
+
+      <ConfirmDialog
+        open={confirmSave}
+        onClose={() => setConfirmSave(false)}
+        onConfirm={confirmAndSave}
+        title="Save attendance?"
+        message={`Save attendance for ${rows.length} student(s) in ${cohort.academicYear}, Section ${cohort.section} on ${formatDate(cohort.date)}? Existing records for this date will be updated.`}
+        confirmLabel="Save Attendance"
+        loading={saving}
+      />
 
       {tab === 'mark' ? (
         <>
@@ -275,6 +293,34 @@ const AttendanceManagement = () => {
                           >
                             Absent
                           </button>
+                          <button
+                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                              row.status === 'Late'
+                                ? 'bg-amber-500 text-white'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                            onClick={() =>
+                              setRows((prev) =>
+                                prev.map((r) => (r.studentId === row.studentId ? { ...r, status: 'Late' } : r))
+                              )
+                            }
+                          >
+                            Late
+                          </button>
+                          <button
+                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                              row.status === 'Leave'
+                                ? 'bg-sky-600 text-white'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                            onClick={() =>
+                              setRows((prev) =>
+                                prev.map((r) => (r.studentId === row.studentId ? { ...r, status: 'Leave' } : r))
+                              )
+                            }
+                          >
+                            Leave
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -286,14 +332,23 @@ const AttendanceManagement = () => {
         </>
       ) : (
         <>
-          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-6">
+            <div>
+              <label className="label">Exact Date</label>
+              <input
+                type="date"
+                className="input"
+                value={historyFilters.date}
+                onChange={(e) => setHistoryFilters({ ...historyFilters, date: e.target.value, from: '', to: '' })}
+              />
+            </div>
             <div>
               <label className="label">From Date</label>
               <input
                 type="date"
                 className="input"
                 value={historyFilters.from}
-                onChange={(e) => setHistoryFilters({ ...historyFilters, from: e.target.value })}
+                onChange={(e) => setHistoryFilters({ ...historyFilters, date: '', from: e.target.value })}
               />
             </div>
             <div>
@@ -302,7 +357,7 @@ const AttendanceManagement = () => {
                 type="date"
                 className="input"
                 value={historyFilters.to}
-                onChange={(e) => setHistoryFilters({ ...historyFilters, to: e.target.value })}
+                onChange={(e) => setHistoryFilters({ ...historyFilters, date: '', to: e.target.value })}
               />
             </div>
             <div>
@@ -340,6 +395,8 @@ const AttendanceManagement = () => {
             <div className="card flex flex-wrap gap-x-8 gap-y-2 px-5 py-4 text-sm">
               <span>Present: <strong className="text-emerald-600">{historySummary.presentDays}</strong></span>
               <span>Absent: <strong className="text-red-600">{historySummary.absentDays}</strong></span>
+              <span>Late: <strong className="text-amber-600">{historySummary.lateDays}</strong></span>
+              <span>Leave: <strong className="text-sky-600">{historySummary.leaveDays}</strong></span>
               <span>Total: <strong>{historySummary.totalDays}</strong></span>
               <span>Percentage: <strong className="text-navy-800">{historySummary.percentage}%</strong></span>
             </div>

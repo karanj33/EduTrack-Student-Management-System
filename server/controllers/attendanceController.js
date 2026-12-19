@@ -4,6 +4,7 @@ const Branch = require('../models/Branch');
 const asyncHandler = require('../utils/asyncHandler');
 const calculateAttendance = require('../utils/calculateAttendance');
 const { escapeRegExp, isValidObjectId, normalizeToDay, isFutureDate } = require('../utils/validate');
+const ATTENDANCE_STATUSES = ['Present', 'Absent', 'Late', 'Leave'];
 
 // GET /api/attendance/students?branchId=&academicYear=&section=&date=
 // Returns the active students of a cohort, merged with any attendance
@@ -89,18 +90,31 @@ const getAttendance = asyncHandler(async (req, res) => {
     count: records.length,
     pagination: { page: pageNum, totalPages: Math.ceil(total / limitNum) || 1, total },
     records,
+    summary: calculateAttendance(records),
   });
 });
 
 // GET /api/attendance/history?from=&to=&studentId=&branchId=
 const getHistory = asyncHandler(async (req, res) => {
-  const { from, to, studentId, branchId } = req.query;
+  const { date, from, to, studentId, branchId } = req.query;
   const filter = {};
 
-  if (studentId) filter.studentId = studentId;
-  if (branchId) filter.branchId = branchId;
+  if (date) {
+    const day = normalizeToDay(date);
+    if (!day) return res.status(400).json({ success: false, message: 'Invalid date format' });
+    filter.attendanceDate = day;
+  }
 
-  if (from || to) {
+  if (studentId) {
+    if (!isValidObjectId(studentId)) return res.status(400).json({ success: false, message: 'Invalid studentId format' });
+    filter.studentId = studentId;
+  }
+  if (branchId) {
+    if (!isValidObjectId(branchId)) return res.status(400).json({ success: false, message: 'Invalid branchId format' });
+    filter.branchId = branchId;
+  }
+
+  if (!date && (from || to)) {
     filter.attendanceDate = {};
     if (from) {
       const fromDay = normalizeToDay(from);
@@ -162,10 +176,10 @@ const bulkSave = asyncHandler(async (req, res) => {
   for (const record of records) {
     const { studentId, status } = record || {};
 
-    if (!studentId || !['Present', 'Absent'].includes(status)) {
+    if (!studentId || !ATTENDANCE_STATUSES.includes(status)) {
       return res.status(400).json({
         success: false,
-        message: 'Each record must include a valid studentId and a status of Present or Absent',
+        message: 'Each record must include a valid studentId and a status of Present, Absent, Late or Leave',
       });
     }
 
@@ -219,8 +233,8 @@ const bulkSave = asyncHandler(async (req, res) => {
 const updateAttendance = asyncHandler(async (req, res) => {
   const { status } = req.body || {};
 
-  if (!['Present', 'Absent'].includes(status)) {
-    return res.status(400).json({ success: false, message: 'Status must be Present or Absent' });
+  if (!ATTENDANCE_STATUSES.includes(status)) {
+    return res.status(400).json({ success: false, message: 'Status must be Present, Absent, Late or Leave' });
   }
 
   const record = await Attendance.findById(req.params.id);
@@ -235,4 +249,63 @@ const updateAttendance = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Attendance updated successfully', record });
 });
 
-module.exports = { getAttendanceStudents, getAttendance, getHistory, bulkSave, updateAttendance };
+// GET /api/attendance/report?date=&from=&to=&branchId=&studentId=&search=
+const getAttendanceReport = asyncHandler(async (req, res) => {
+  const { date, from, to, branchId, studentId, search } = req.query;
+  const filter = {};
+
+  if (date) {
+    const day = normalizeToDay(date);
+    if (!day) return res.status(400).json({ success: false, message: 'Invalid date format' });
+    filter.attendanceDate = day;
+  } else if (from || to) {
+    filter.attendanceDate = {};
+    if (from) {
+      const fromDay = normalizeToDay(from);
+      if (!fromDay) return res.status(400).json({ success: false, message: 'Invalid "from" date' });
+      filter.attendanceDate.$gte = fromDay;
+    }
+    if (to) {
+      const toDay = normalizeToDay(to);
+      if (!toDay) return res.status(400).json({ success: false, message: 'Invalid "to" date' });
+      filter.attendanceDate.$lte = toDay;
+    }
+  }
+
+  if (branchId) {
+    if (!isValidObjectId(branchId)) return res.status(400).json({ success: false, message: 'Invalid branchId format' });
+    filter.branchId = branchId;
+  }
+  if (studentId) {
+    if (!isValidObjectId(studentId)) return res.status(400).json({ success: false, message: 'Invalid studentId format' });
+    filter.studentId = studentId;
+  }
+  if (search) {
+    const rx = new RegExp(escapeRegExp(search), 'i');
+    const students = await Student.find({ $or: [{ fullName: rx }, { rollNumber: rx }] }).select('_id');
+    filter.studentId = { $in: students.map((student) => student._id) };
+  }
+
+  const records = await Attendance.find(filter)
+    .populate('studentId', 'fullName rollNumber')
+    .populate('branchId', 'branchName branchCode')
+    .sort({ attendanceDate: -1, createdAt: -1 })
+    .limit(500);
+
+  const summary = calculateAttendance(records);
+  const dailyCounts = ATTENDANCE_STATUSES.reduce((counts, status) => {
+    counts[status] = records.filter((record) => record.status === status).length;
+    return counts;
+  }, {});
+
+  res.json({ success: true, count: records.length, records, summary: { ...summary, dailyCounts } });
+});
+
+module.exports = {
+  getAttendanceStudents,
+  getAttendance,
+  getHistory,
+  getAttendanceReport,
+  bulkSave,
+  updateAttendance,
+};

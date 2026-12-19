@@ -36,7 +36,8 @@ every number shown in the UI is computed from live database data.
 - Student management with linked login accounts, one-time temporary passwords
   and soft-delete archiving
 - Attendance management with cohort selection, bulk marking, history and
-  automatic percentage calculation
+  automatic percentage calculation; supported statuses are Present, Absent,
+  Late and Leave
 - Examination management with subjects, marks entry grid, totals, percentages
   and grades (A+ … F)
 - Draft/Published workflow — students only ever see published results
@@ -55,7 +56,8 @@ every number shown in the UI is computed from live database data.
   once), edit, archive (soft delete), search/filter by branch/year/section/
   status, view full academic summary
 - Attendance: mark by branch/year/section/date, mark all present/absent,
-  edit saved attendance, history with date-range and student search
+  mark individual Late/Leave statuses, confirm before saving, edit saved
+  attendance, and review exact-date/date-range history with student search
 - Examinations: create with subjects + max marks, edit, delete, publish/
   unpublish; marks entry grid with live totals and grades; results overview
   with ranks
@@ -317,7 +319,7 @@ teacher account and live Atlas dashboard data.
   avoid orphaned marks). There is no per-result delete endpoint.
 - Notice targeting supports one audience type per notice (all / branch /
   year / section / combined branch+year+section).
-- The seed script creates the initial teacher plus six sample branches; sample
+- The seed script creates the initial teacher plus eight sample branches; sample
   data can be removed from MongoDB Atlas if not wanted.
 - No email sending: student temporary passwords are shown to the teacher once
   (with a copy button) instead of being emailed.

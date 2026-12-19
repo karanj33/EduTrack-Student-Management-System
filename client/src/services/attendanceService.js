@@ -13,6 +13,10 @@ export const attendanceService = {
     const { data } = await api.get('/attendance/history', { params });
     return data;
   },
+  report: async (params = {}) => {
+    const { data } = await api.get('/attendance/report', { params });
+    return data;
+  },
   bulkSave: async (payload) => {
     const { data } = await api.post('/attendance/bulk', payload);
     return data;
