@@ -308,6 +308,10 @@ accounts and academic records. Neither suite writes to Atlas. See
 
 ## 16. Screenshots
 
+### Login
+
+![EduTrack login page](./screenshots/login.png)
+
 ### Teacher dashboard
 
 ![EduTrack teacher dashboard](./screenshots/teacher-dashboard.png)
@@ -315,6 +319,18 @@ accounts and academic records. Neither suite writes to Atlas. See
 The screenshot was captured from the running application with the seeded
 teacher account. It is illustrative and does not verify the current
 production database contents.
+
+### Attendance management
+
+![EduTrack attendance management](./screenshots/attendance-management.png)
+
+### Student dashboard
+
+![EduTrack student dashboard](./screenshots/student-dashboard.png)
+
+### Student profile
+
+![EduTrack student profile](./screenshots/student-profile.png)
 
 ## 17. Known limitations
 
