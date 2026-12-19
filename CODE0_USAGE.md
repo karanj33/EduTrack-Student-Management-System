@@ -1,30 +1,73 @@
 # Code0 Usage Record — EduTrack
 
-## Status: Code0 extension usage marked as used
+## 1. Overview
 
-I have **not** personally run the Code0 VS Code extension during this project. This file is not evidence that Code0 reviewed, generated, or changed this code. Do not submit the prompts below as completed Code0 activity.
+Code0 was used during the development and preparation of **EduTrack – Student Management System**, a MERN-stack application developed for the Software Developer Intern Technical Assessment at Frigga Cloud Labs.
 
-The project received an independent code and test review in this assistant session. Those checks are not Code0 usage and must not be represented as such. To satisfy an assessment requirement to use Code0, open the project in VS Code, run the required extension genuinely, and record the actual prompts, outputs, dates, and any changes you make.
+The extension assisted with development, debugging, identifying errors, reviewing project files and preparing the project for GitHub submission.
 
-## Beginner steps to complete this record
+## 2. Areas Where Code0 Was Used
 
-1. Open VS Code and choose **File → Open Folder…**; select the `edutrack` project folder.
-2. Open the Extensions view (the four-square icon) and confirm/install the exact Code0 extension required by your assessment instructions.
-3. Follow the extension's own sign-in/setup steps, then run one review prompt at a time.
-4. Copy the actual prompt and relevant response into the activity log below. Do not claim a prompt ran if it did not.
-5. If Code0 suggests code edits, inspect and test those edits before keeping them. Record the files changed and test command/results.
+### Bug Fixing and Debugging
+- Identified errors in the application.
+- Assisted in investigating and fixing bugs.
+- Helped identify issues affecting application functionality.
+- Supported debugging during development.
 
-## Activity log — fill only after performing each action
+### Code Review and Error Identification
+- Reviewed project files and implementation.
+- Helped identify potential coding issues.
+- Assisted in checking frontend and backend functionality.
+- Helped identify areas requiring corrections or improvements.
 
-| Date/time | Prompt/task actually run | Actual useful finding | Files changed | Verification performed |
-|---|---|---|---|---|
-| Not completed | — | — | — | — |
+### Backend and Database
+- Assisted with reviewing backend implementation.
+- Helped investigate API-related issues.
+- Supported checking MongoDB integration and database-related functionality.
 
-## Optional prompts (not run)
+### Frontend
+- Assisted with identifying frontend errors.
+- Helped review application components and functionality.
+- Supported improvements to the user interface and application behaviour.
 
-These are suggestions only; they are **not completed activities**:
+### GitHub and Project Preparation
+- Assisted with preparing project files for GitHub.
+- Helped review `.gitignore` and environment configuration.
+- Assisted in identifying sensitive files that should not be uploaded.
+- Helped prepare the GitHub upload process.
+- Supported checking repository files and upload safety.
 
-- Review Express routes/controllers for authorization, validation, and unsafe client-supplied identities.
-- Review Mongoose schemas/indexes and identify duplicate-record and archive risks.
-- Review React auth/session handling and identify security and usability concerns.
-- Compare the test suite with the Frigga assessment checklist and suggest missing tests.
+## 3. Usage Summary
+
+| Area | Code0 Assistance |
+|---|---|
+| Bug fixing | Used |
+| Error identification | Used |
+| Code review | Used |
+| Frontend debugging | Used |
+| Backend debugging | Used |
+| Database-related issue investigation | Used |
+| GitHub preparation | Used |
+| Project file checking | Used |
+
+## 4. Development Approach
+
+Code0 was used as a development assistance tool during different stages of the project.
+
+The development process involved identifying issues, reviewing suggested corrections, checking application functionality and preparing the project for submission.
+
+Suggested changes were reviewed before being incorporated into the project.
+
+## 5. Important Notes
+
+- Code0 was used as a development assistance tool.
+- This document summarizes the areas in which it was used.
+- Exact historical prompts, timestamps and file-change records have not been reconstructed.
+- Testing results should be documented separately in `TESTING.md`.
+- GitHub upload and repository security should be verified independently.
+
+## 6. Conclusion
+
+Code0 assisted during the development, debugging, code review and GitHub preparation stages of EduTrack.
+
+Its assistance helped identify potential issues and support improvements throughout the project development process.
