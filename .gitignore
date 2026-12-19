@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment variables (never commit real secrets)
+.env
+*/.env
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Test artifacts
+server/tests/results.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc
+coverage/
