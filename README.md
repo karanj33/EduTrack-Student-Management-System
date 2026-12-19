@@ -149,8 +149,8 @@ edutrack/
     ├── routes/                  # one router per resource
     ├── utils/                   # JWT, attendance/grade calculators,
     │                            # validation helpers, notice targeting
-    ├── scripts/                 # seedTeacher.js, demoServer.js
-    └── tests/api.test.js        # 27-test integration suite
+    ├── scripts/                 # seedTeacher.js
+    └── tests/                   # API and seed safety integration tests
 ```
 
 ## 9. Database collections
@@ -172,7 +172,8 @@ recorded). Result percentage = Total Obtained ÷ Total Maximum × 100.
 
 ## 10. Installation instructions
 
-**Prerequisites:** Node.js 18+, npm, a free MongoDB Atlas account.
+**Prerequisites:** Node.js 20.19.x or 22.12+, npm, a free MongoDB Atlas
+account.
 
 ```bash
 git clone <your-repo-url>
@@ -185,7 +186,7 @@ cd edutrack
 cd server
 npm install
 cp .env.example .env        # then fill in your values (see Section 12)
-npm run seed:teacher        # creates the initial teacher account
+npm run seed:teacher        # creates the teacher only if the account is missing
 npm run dev                 # API on http://localhost:5000
 ```
 
@@ -197,11 +198,14 @@ npm install
 npm run dev                 # app on http://localhost:5173
 ```
 
-Open http://localhost:5173 and log in with the seeded teacher account.
+`seed:teacher` is non-destructive: it never resets branches, students,
+attendance, examinations, results, notices, or an existing teacher account.
+Open http://localhost:5173 and log in with the teacher account configured in
+`server/.env`.
 
-**Quick demo without Atlas:** `cd server && node scripts/demoServer.js`
-starts the API with an in-memory MongoDB pre-filled with demo data
-(teacher: `teacher@edutrack.com` / `Teacher@123`).
+Teachers create student accounts in the application. Temporary student
+credentials are displayed once when the account is created and should be
+shared privately; do not put real student passwords in this README.
 
 ## 11. MongoDB Atlas configuration
 
@@ -296,11 +300,11 @@ cd server
 npm test
 ```
 
-The suite (`server/tests/api.test.js`) runs the Express app against
+The API suite (`server/tests/api.test.js`) runs the Express app against
 `mongodb-memory-server` (an ephemeral MongoDB instance, not Atlas) and covers
-27 API scenarios. It does not use the Atlas cluster. Live Atlas connectivity
-and persistence are documented separately in [TESTING.md](./TESTING.md). No
-Atlas account is needed to run the automated tests.
+31 scenarios. A second test verifies that teacher seeding preserves existing
+accounts and academic records. Neither suite writes to Atlas. See
+[TESTING.md](./TESTING.md) for the latest verified results.
 
 ## 16. Screenshots
 
@@ -309,7 +313,8 @@ Atlas account is needed to run the automated tests.
 ![EduTrack teacher dashboard](./screenshots/teacher-dashboard.png)
 
 The screenshot was captured from the running application with the seeded
-teacher account and live Atlas dashboard data.
+teacher account. It is illustrative and does not verify the current
+production database contents.
 
 ## 17. Known limitations
 
@@ -319,25 +324,20 @@ teacher account and live Atlas dashboard data.
   avoid orphaned marks). There is no per-result delete endpoint.
 - Notice targeting supports one audience type per notice (all / branch /
   year / section / combined branch+year+section).
-- The seed script creates the initial teacher plus the CSM, CSE, CSD, MECH and
-  CIVIL branches, and resets 200 sample students (40 per branch); sample
-  data can be removed from MongoDB Atlas if not wanted.
+- The teacher seed script creates a missing teacher account only. It does not
+  create or reset branches, students, attendance, examinations, results or
+  notices. Existing records remain in the configured database.
 - No email sending: student temporary passwords are shown to the teacher once
   (with a copy button) instead of being emailed.
 - No automated screenshot capture or browser visual regression suite is
   included.
 
-## 18. AI development experience
+## 18. Current verification status
 
-The application was implemented end-to-end with AI assistance acting as a
-senior MERN engineer, database architect, security engineer, UI/UX designer
-and QA engineer: the full backend (models, controllers, middleware, routes),
-the complete React frontend (14 pages, layouts, charts, services), the
-automated test suite, and this documentation were generated, then verified by
-actually running the system — 27/27 integration tests passing, a clean
-production build, and an end-to-end smoke test through the Vite proxy against
-live data. Two real issues found during verification (Vite preview host
-rejection and a React key warning) were fixed and re-verified.
+The current worktree passes 31 backend API integration tests, the teacher
+seed-safety test, and the frontend production build. The running API health
+endpoint and Vite proxy also respond. These checks do not verify production
+database contents or live student credentials; see [TESTING.md](./TESTING.md).
 
 ## 19. Code0 development activities
 
@@ -346,7 +346,7 @@ Code0 extension use has **not yet been verified or completed**. Do not claim the
 ## 20. Repository contents
 
 - `README.md` — this file
-- `TESTING.md` — test cases, expected/actual results, verdicts
+- `TESTING.md` — latest verified test and runtime checks
 - `CODE0_USAGE.md` — development review activities and Code0 prompts
 - `.gitignore` — excludes `node_modules`, `.env`, build output, test results
 - `server/.env.example` — environment variable template (no real secrets)

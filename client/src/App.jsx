@@ -31,6 +31,7 @@ const RootRedirect = () => {
   const { user, token, loading } = useAuth();
   if (loading) return <Spinner message="Loading EduTrack…" />;
   if (!user || !token) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
   return <Navigate to={user.role === 'teacher' ? '/teacher/dashboard' : '/student/dashboard'} replace />;
 };
 

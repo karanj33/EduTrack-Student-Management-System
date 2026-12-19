@@ -25,6 +25,10 @@ const Login = () => {
     setLoading(true);
     try {
       const user = await login(email.trim(), password);
+      if (user.mustChangePassword) {
+        navigate('/change-password');
+        return;
+      }
       navigate(user.role === 'teacher' ? '/teacher/dashboard' : '/student/dashboard');
     } catch (err) {
       setError(apiErrorMessage(err, 'Invalid email or password.'));

@@ -12,6 +12,7 @@ const ProtectedRoute = ({ children, roles }) => {
 
   if (loading) return <Spinner message="Checking your session…" />;
   if (!user || !token) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
   if (roles && !roles.includes(user.role)) {
     return <Navigate to={user.role === 'teacher' ? '/teacher/dashboard' : '/student/dashboard'} replace />;
   }

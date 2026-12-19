@@ -1,8 +1,8 @@
 /**
  * EduTrack API integration tests.
  *
- * Runs the full workflow suite (TEST 1–23 from TESTING.md) against the real
- * Express app and a real MongoDB instance (in-memory, via mongodb-memory-server).
+ * Runs the workflow suite against the Express app and an isolated
+ * mongodb-memory-server instance.
  * Every test performs actual HTTP calls and asserts on status codes and data.
  *
  * Usage:  npm test
@@ -244,6 +244,11 @@ const run = async () => {
   const mustChange = res.body.user && res.body.user.mustChangePassword;
   const tempToken = res.body.token;
 
+  const beforePasswordChange = await request(app).get('/api/student/profile')
+    .set('Authorization', `Bearer ${tempToken}`);
+  const firstLoginBlocked = beforePasswordChange.status === 403
+    && beforePasswordChange.body.code === 'PASSWORD_CHANGE_REQUIRED';
+
   res = await request(app).put('/api/auth/change-password').set('Authorization', `Bearer ${tempToken}`)
     .send({ currentPassword: studentTempPassword, newPassword: 'Student@123' });
   const changedOk = res.status === 200;
@@ -267,8 +272,10 @@ const run = async () => {
   const examNames = res.body.results.map((r) => r.examination.examinationName);
   const seesPublished = examNames.includes('Unit Test 1');
   const seesDraft = examNames.includes('Draft Exam');
-  record(18, 'Student can only see published results', 'sees "Unit Test 1", not "Draft Exam"',
-    `visible=[${examNames.join(', ')}]`, seesPublished && !seesDraft && changedOk && mustChange === true);
+  record(18, 'Student can only see published results and must change the temporary password',
+    'Published result only; temporary password blocks portal access until changed',
+    `visible=[${examNames.join(', ')}] + blockedBeforeChange=${firstLoginBlocked}`,
+    seesPublished && !seesDraft && changedOk && mustChange === true && firstLoginBlocked);
 
   // ---------- TEST 19: Create and publish a notice ----------
   res = await request(app).post('/api/notices').set('Authorization', `Bearer ${teacherToken}`).send({
@@ -301,6 +308,95 @@ const run = async () => {
     `visible=[${titles.join(', ')}]`,
     titles.includes('Welcome to EduTrack') && !titles.includes('Mech Only Notice'));
 
+  // ---------- TEST 32: Notice audience types, draft and expiry filtering ----------
+  const otherStudentResponse = await request(app).post('/api/students')
+    .set('Authorization', `Bearer ${teacherToken}`).send({
+      fullName: 'Second Cohort Student',
+      rollNumber: 'ME201',
+      email: 'second-cohort@test.com',
+      phone: '9876543214',
+      branchId: otherBranchId,
+      academicYear: 'Second Year',
+      section: 'B',
+      dateOfBirth: '2005-04-15',
+      gender: 'Female',
+    });
+  const otherStudentId = otherStudentResponse.body.student && otherStudentResponse.body.student._id;
+  const otherTempPassword = otherStudentResponse.body.credentials && otherStudentResponse.body.credentials.temporaryPassword;
+  const otherInitialLogin = await request(app).post('/api/auth/login')
+    .send({ email: 'second-cohort@test.com', password: otherTempPassword });
+  await request(app).put('/api/auth/change-password')
+    .set('Authorization', `Bearer ${otherInitialLogin.body.token}`)
+    .send({ currentPassword: otherTempPassword, newPassword: 'Changed@123' });
+  const otherStudentLogin = await request(app).post('/api/auth/login')
+    .send({ email: 'second-cohort@test.com', password: 'Changed@123' });
+  const otherStudentToken = otherStudentLogin.body.token;
+
+  const createAndPublishNotice = async (payload, publish = true) => {
+    const created = await request(app).post('/api/notices')
+      .set('Authorization', `Bearer ${teacherToken}`).send(payload);
+    if (created.status !== 201) return null;
+    if (!publish) return created.body.notice._id;
+    const published = await request(app).patch(`/api/notices/${created.body.notice._id}/publish`)
+      .set('Authorization', `Bearer ${teacherToken}`).send({ status: 'Published' });
+    return published.status === 200 ? created.body.notice._id : null;
+  };
+
+  const yearNoticeId = await createAndPublishNotice({
+    title: 'First Year Audience',
+    description: 'For first-year students.',
+    targetType: 'year',
+    academicYear: 'First Year',
+  });
+  const sectionNoticeId = await createAndPublishNotice({
+    title: 'Section A Audience',
+    description: 'For section A students.',
+    targetType: 'section',
+    section: 'A',
+  });
+  const combinedNoticeId = await createAndPublishNotice({
+    title: 'CSE First Year A Audience',
+    description: 'For one exact cohort.',
+    targetType: 'combined',
+    branchId,
+    academicYear: 'First Year',
+    section: 'A',
+  });
+  const draftNoticeId = await createAndPublishNotice({
+    title: 'Unpublished Draft',
+    description: 'Students must not see drafts.',
+    targetType: 'all',
+  }, false);
+  const expiredNoticeId = await createAndPublishNotice({
+    title: 'Expired Announcement',
+    description: 'Students must not see expired notices.',
+    targetType: 'all',
+    expiryDate: new Date(Date.now() - 86400000).toISOString(),
+  });
+
+  const originalStudentNotices = await request(app).get('/api/student/notices')
+    .set('Authorization', `Bearer ${studentToken}`);
+  const otherStudentNotices = await request(app).get('/api/student/notices')
+    .set('Authorization', `Bearer ${otherStudentToken}`);
+  const originalTitles = originalStudentNotices.body.notices.map((notice) => notice.title);
+  const otherTitles = otherStudentNotices.body.notices.map((notice) => notice.title);
+  const noticeTargetsCorrectly = Boolean(
+    otherStudentId && yearNoticeId && sectionNoticeId && combinedNoticeId && draftNoticeId && expiredNoticeId
+      && originalTitles.includes('Welcome to EduTrack')
+      && originalTitles.includes('First Year Audience')
+      && originalTitles.includes('Section A Audience')
+      && originalTitles.includes('CSE First Year A Audience')
+      && !originalTitles.includes('Mech Only Notice')
+      && !originalTitles.includes('Unpublished Draft')
+      && !originalTitles.includes('Expired Announcement')
+      && otherTitles.includes('Welcome to EduTrack')
+      && otherTitles.includes('Mech Only Notice')
+      && !otherTitles.includes('First Year Audience')
+      && !otherTitles.includes('Section A Audience')
+      && !otherTitles.includes('CSE First Year A Audience')
+      && !otherTitles.includes('Unpublished Draft')
+      && !otherTitles.includes('Expired Announcement')
+  );
   // ---------- TEST 21: Students cannot access teacher APIs ----------
   const teacherApis = ['/api/branches', '/api/students', '/api/dashboard/teacher', '/api/examinations', '/api/notices'];
   let allForbidden = true;
@@ -390,6 +486,11 @@ const run = async () => {
     '400 + only own student records',
     `invalidStatus=${res.status} + ownRecords=${allOwnRecords}`,
     invalidStatusRejected && ownAttendance.status === 200 && allOwnRecords);
+
+  record(31, 'Notice targeting filters branch, year, section, combined, draft, and expiry',
+    'Only published, unexpired notices matching each student cohort are visible',
+    `first=[${originalTitles.join(', ')}] other=[${otherTitles.join(', ')}]`,
+    noticeTargetsCorrectly);
 
   // ---------- Summary ----------
   const passed = results.filter((r) => r.pass).length;

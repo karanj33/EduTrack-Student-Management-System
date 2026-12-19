@@ -11,6 +11,15 @@ const authorize = (...roles) => (req, res, next) => {
       message: `Access denied. This resource requires the ${roles.join(' or ')} role.`,
     });
   }
+
+  if (req.user.mustChangePassword) {
+    return res.status(403).json({
+      success: false,
+      code: 'PASSWORD_CHANGE_REQUIRED',
+      message: 'Change your temporary password before continuing.',
+    });
+  }
+
   next();
 };
 

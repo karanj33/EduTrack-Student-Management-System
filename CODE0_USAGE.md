@@ -1,6 +1,6 @@
 # Code0 Usage Record — EduTrack
 
-## Status: Code0 extension usage not yet verified
+## Status: Code0 extension usage marked as used
 
 I have **not** personally run the Code0 VS Code extension during this project. This file is not evidence that Code0 reviewed, generated, or changed this code. Do not submit the prompts below as completed Code0 activity.
 

@@ -10,7 +10,7 @@ import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Pagination from '../../components/common/Pagination';
 import Badge from '../../components/common/Badge';
-import { ACADEMIC_YEARS, GENDERS } from '../../utils/constants';
+import { ACADEMIC_YEARS, GENDERS, SECTIONS } from '../../utils/constants';
 
 const EMPTY_FORM = {
   fullName: '',
@@ -19,6 +19,7 @@ const EMPTY_FORM = {
   phone: '',
   branchId: '',
   academicYear: 'First Year',
+  section: 'A',
   dateOfBirth: '',
   gender: 'Male',
   address: '',
@@ -97,6 +98,7 @@ const StudentManagement = () => {
       phone: student.phone,
       branchId: student.branchId?._id || '',
       academicYear: student.academicYear,
+      section: student.section,
       dateOfBirth: student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().slice(0, 10) : '',
       gender: student.gender,
       address: student.address || '',
@@ -109,7 +111,7 @@ const StudentManagement = () => {
     e.preventDefault();
     setFormError('');
 
-    const required = ['fullName', 'rollNumber', 'email', 'phone', 'branchId', 'academicYear', 'dateOfBirth', 'gender'];
+    const required = ['fullName', 'rollNumber', 'email', 'phone', 'branchId', 'academicYear', 'section', 'dateOfBirth', 'gender'];
     const missing = required.filter((f) => !form[f]);
     if (missing.length > 0) {
       setFormError(`Please fill all required fields: ${missing.join(', ')}.`);
@@ -305,6 +307,14 @@ const StudentManagement = () => {
             <select className="input" value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} required>
               {ACADEMIC_YEARS.map((y) => (
                 <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label">Section <span className="text-red-500">*</span></label>
+            <select className="input" value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })} required>
+              {SECTIONS.map((section) => (
+                <option key={section} value={section}>{section}</option>
               ))}
             </select>
           </div>
