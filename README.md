@@ -302,7 +302,12 @@ Atlas account is needed to run the automated tests.
 
 ## 16. Screenshots
 
-No screenshots are currently included in this repository. Capture and add genuine screenshots from the running app if the assessment submission asks for them. The demo stack (`node scripts/demoServer.js` + `npm run dev` in `client/`) is pre-seeded for exploration; its database is temporary in-memory storage.
+### Teacher dashboard
+
+![EduTrack teacher dashboard](./screenshots/teacher-dashboard.png)
+
+The screenshot was captured from the running application with the seeded
+teacher account and live Atlas dashboard data.
 
 ## 17. Known limitations
 
