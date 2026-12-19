@@ -10,7 +10,7 @@ import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Pagination from '../../components/common/Pagination';
 import Badge from '../../components/common/Badge';
-import { ACADEMIC_YEARS, SECTIONS, GENDERS } from '../../utils/constants';
+import { ACADEMIC_YEARS, GENDERS } from '../../utils/constants';
 
 const EMPTY_FORM = {
   fullName: '',
@@ -19,7 +19,6 @@ const EMPTY_FORM = {
   phone: '',
   branchId: '',
   academicYear: 'First Year',
-  section: 'A',
   dateOfBirth: '',
   gender: 'Male',
   address: '',
@@ -36,7 +35,6 @@ const StudentManagement = () => {
     search: '',
     branchId: '',
     academicYear: '',
-    section: '',
     status: 'active',
     page: 1,
   });
@@ -57,7 +55,6 @@ const StudentManagement = () => {
       if (f.search) params.search = f.search;
       if (f.branchId) params.branchId = f.branchId;
       if (f.academicYear) params.academicYear = f.academicYear;
-      if (f.section) params.section = f.section;
       if (f.status) params.status = f.status;
       const data = await studentService.list(params);
       setStudents(data.students);
@@ -100,7 +97,6 @@ const StudentManagement = () => {
       phone: student.phone,
       branchId: student.branchId?._id || '',
       academicYear: student.academicYear,
-      section: student.section,
       dateOfBirth: student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().slice(0, 10) : '',
       gender: student.gender,
       address: student.address || '',
@@ -113,7 +109,7 @@ const StudentManagement = () => {
     e.preventDefault();
     setFormError('');
 
-    const required = ['fullName', 'rollNumber', 'email', 'phone', 'branchId', 'academicYear', 'section', 'dateOfBirth', 'gender'];
+    const required = ['fullName', 'rollNumber', 'email', 'phone', 'branchId', 'academicYear', 'dateOfBirth', 'gender'];
     const missing = required.filter((f) => !form[f]);
     if (missing.length > 0) {
       setFormError(`Please fill all required fields: ${missing.join(', ')}.`);
@@ -166,7 +162,7 @@ const StudentManagement = () => {
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-5">
         <input
           className="input"
           placeholder="Search name, roll or email…"
@@ -186,14 +182,6 @@ const StudentManagement = () => {
           {ACADEMIC_YEARS.map((y) => (
             <option key={y} value={y}>
               {y}
-            </option>
-          ))}
-        </select>
-        <select className="input" value={filters.section} onChange={(e) => updateFilter('section', e.target.value)}>
-          <option value="">All Sections</option>
-          {SECTIONS.map((s) => (
-            <option key={s} value={s}>
-              Section {s}
             </option>
           ))}
         </select>
@@ -229,7 +217,6 @@ const StudentManagement = () => {
                 <th className="table-head">Email</th>
                 <th className="table-head">Branch</th>
                 <th className="table-head">Year</th>
-                <th className="table-head">Section</th>
                 <th className="table-head">Phone</th>
                 <th className="table-head">Status</th>
                 <th className="table-head text-right">Actions</th>
@@ -243,7 +230,6 @@ const StudentManagement = () => {
                   <td className="table-cell">{student.email}</td>
                   <td className="table-cell">{student.branchId?.branchName || '—'}</td>
                   <td className="table-cell">{student.academicYear}</td>
-                  <td className="table-cell">{student.section}</td>
                   <td className="table-cell">{student.phone}</td>
                   <td className="table-cell">
                     <Badge value={student.isArchived ? 'Archived' : 'Active'} />
@@ -319,14 +305,6 @@ const StudentManagement = () => {
             <select className="input" value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })} required>
               {ACADEMIC_YEARS.map((y) => (
                 <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label">Section <span className="text-red-500">*</span></label>
-            <select className="input" value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })} required>
-              {SECTIONS.map((s) => (
-                <option key={s} value={s}>Section {s}</option>
               ))}
             </select>
           </div>

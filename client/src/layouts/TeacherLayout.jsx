@@ -53,8 +53,8 @@ const TeacherLayout = () => {
           E
         </div>
         <div>
-          <p className="text-lg font-extrabold leading-tight">EduTrack</p>
-          <p className="text-[11px] uppercase tracking-widest text-navy-300">Teacher Portal</p>
+          <p className="text-sm font-extrabold leading-tight">Siddhartha Institute</p>
+          <p className="text-[10px] uppercase tracking-widest text-navy-300">Engineering & Technology</p>
         </div>
       </div>
 

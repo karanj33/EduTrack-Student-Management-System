@@ -319,7 +319,8 @@ teacher account and live Atlas dashboard data.
   avoid orphaned marks). There is no per-result delete endpoint.
 - Notice targeting supports one audience type per notice (all / branch /
   year / section / combined branch+year+section).
-- The seed script creates the initial teacher plus eight sample branches; sample
+- The seed script creates the initial teacher plus the CSM, CSE, CSD, MECH and
+  CIVIL branches, and resets 200 sample students (40 per branch); sample
   data can be removed from MongoDB Atlas if not wanted.
 - No email sending: student temporary passwords are shown to the teacher once
   (with a copy button) instead of being emailed.

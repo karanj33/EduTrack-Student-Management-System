@@ -34,7 +34,6 @@ const MarksEntry = () => {
         const studentsData = await attendanceService.students({
           branchId: exam.branchId._id,
           academicYear: exam.academicYear,
-          section: exam.section,
         });
 
         const existing = await resultService.list({ examinationId: id, limit: 500 });
@@ -137,8 +136,7 @@ const MarksEntry = () => {
         <div>
           <h2 className="text-lg font-extrabold text-navy-900">{examination.examinationName}</h2>
           <p className="text-sm text-slate-500">
-            {examination.examinationType} · {examination.branchId?.branchName} · {examination.academicYear} ·
-            Section {examination.section} · {formatDate(examination.examinationDate)}
+            {examination.examinationType} · {examination.branchId?.branchName} · {examination.academicYear} · {formatDate(examination.examinationDate)}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -152,7 +150,7 @@ const MarksEntry = () => {
       {rows.length === 0 ? (
         <EmptyState
           title="No students in this cohort"
-          message="There are no active students matching this examination's branch, year and section."
+          message="There are no active students matching this examination's branch and year."
         />
       ) : (
         <div className="card overflow-x-auto">

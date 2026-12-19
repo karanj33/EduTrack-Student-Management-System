@@ -59,6 +59,36 @@ const teacherDashboard = asyncHandler(async (req, res) => {
     { $sort: { students: -1 } },
   ]);
 
+  const enrollmentByBranchRaw = await Student.aggregate([
+    { $match: { isArchived: false } },
+    { $group: { _id: { branchId: '$branchId', academicYear: '$academicYear' }, students: { $sum: 1 } } },
+    {
+      $lookup: {
+        from: 'branches',
+        localField: '_id.branchId',
+        foreignField: '_id',
+        as: 'branch',
+      },
+    },
+    { $unwind: '$branch' },
+    {
+      $group: {
+        _id: '$branch.branchCode',
+        FirstYear: { $sum: { $cond: [{ $eq: ['$_id.academicYear', 'First Year'] }, '$students', 0] } },
+        SecondYear: { $sum: { $cond: [{ $eq: ['$_id.academicYear', 'Second Year'] }, '$students', 0] } },
+        ThirdYear: { $sum: { $cond: [{ $eq: ['$_id.academicYear', 'Third Year'] }, '$students', 0] } },
+        FourthYear: { $sum: { $cond: [{ $eq: ['$_id.academicYear', 'Fourth Year'] }, '$students', 0] } },
+      },
+    },
+  ]);
+  const enrollmentByBranch = enrollmentByBranchRaw.map((row) => ({
+    branchCode: row._id,
+    'First Year': row.FirstYear,
+    'Second Year': row.SecondYear,
+    'Third Year': row.ThirdYear,
+    'Fourth Year': row.FourthYear,
+  }));
+
   const branchAttendance = await Attendance.aggregate([
     {
       $group: {
@@ -168,6 +198,7 @@ const teacherDashboard = asyncHandler(async (req, res) => {
     },
     charts: {
       branchDistribution,
+      enrollmentByBranch,
       branchAttendance,
       monthlyAttendance,
       presentVsAbsent,

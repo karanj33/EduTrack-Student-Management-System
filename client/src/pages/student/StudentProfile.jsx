@@ -30,7 +30,6 @@ const StudentProfile = () => {
     ['Phone', student.phone],
     ['Branch', student.branchId?.branchName || '—'],
     ['Academic Year', student.academicYear],
-    ['Section', student.section],
     ['Date of Birth', formatDate(student.dateOfBirth)],
     ['Gender', student.gender],
     ['Address', student.address || '—'],

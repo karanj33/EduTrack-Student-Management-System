@@ -10,7 +10,7 @@ const calculateAttendance = require('../utils/calculateAttendance');
 const { calculateResultSummary } = require('../utils/calculateGrade');
 const { escapeRegExp, isValidEmail, isValidObjectId, generateTemporaryPassword } = require('../utils/validate');
 
-const ALLOWED_SORT_FIELDS = new Set(['createdAt', 'fullName', 'rollNumber', 'academicYear', 'section']);
+const ALLOWED_SORT_FIELDS = new Set(['createdAt', 'fullName', 'rollNumber', 'academicYear']);
 
 const REQUIRED_FIELDS = [
   'fullName',
@@ -19,18 +19,16 @@ const REQUIRED_FIELDS = [
   'phone',
   'branchId',
   'academicYear',
-  'section',
   'dateOfBirth',
   'gender',
 ];
 
-// GET /api/students?search=&branchId=&academicYear=&section=&status=active|archived|all&page=&limit=
+// GET /api/students?search=&branchId=&academicYear=&status=active|archived|all&page=&limit=
 const listStudents = asyncHandler(async (req, res) => {
   const {
     search,
     branchId,
     academicYear,
-    section,
     status = 'active',
     page = 1,
     limit = 10,
@@ -49,7 +47,6 @@ const listStudents = asyncHandler(async (req, res) => {
     filter.branchId = branchId;
   }
   if (academicYear) filter.academicYear = academicYear;
-  if (section) filter.section = section;
 
   if (search) {
     const rx = new RegExp(escapeRegExp(search), 'i');
@@ -104,7 +101,6 @@ const createStudent = asyncHandler(async (req, res) => {
     phone,
     branchId,
     academicYear,
-    section,
     dateOfBirth,
     gender,
     address,
@@ -163,7 +159,7 @@ const createStudent = asyncHandler(async (req, res) => {
       phone: String(phone).trim(),
       branchId: branch._id,
       academicYear,
-      section,
+      section: 'A',
       dateOfBirth,
       gender,
       address: address ? String(address).trim() : '',

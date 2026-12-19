@@ -106,7 +106,7 @@ const ResultsManagement = () => {
           <div className="flex-1">
             <p className="text-sm font-bold text-navy-900">{selectedExam.examinationName}</p>
             <p className="text-xs text-slate-500">
-              {selectedExam.branchId?.branchName} · {selectedExam.academicYear} · Section {selectedExam.section} ·{' '}
+              {selectedExam.branchId?.branchName} · {selectedExam.academicYear} ·{' '}
               {formatDate(selectedExam.examinationDate)}
             </p>
           </div>

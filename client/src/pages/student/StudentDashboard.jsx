@@ -45,7 +45,7 @@ const StudentDashboard = () => {
         <p className="text-sm text-navy-200">Welcome back,</p>
         <h2 className="text-2xl font-extrabold">{student.fullName}</h2>
         <p className="mt-1 text-sm text-navy-100">
-          {student.rollNumber} · {student.branchId?.branchName || '—'} · {student.academicYear} · Section {student.section}
+          {student.rollNumber} · {student.branchId?.branchName || '—'} · {student.academicYear}
         </p>
       </div>
 

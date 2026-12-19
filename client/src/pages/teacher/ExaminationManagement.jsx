@@ -9,7 +9,7 @@ import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Badge from '../../components/common/Badge';
-import { ACADEMIC_YEARS, SECTIONS, EXAMINATION_TYPES } from '../../utils/constants';
+import { ACADEMIC_YEARS, EXAMINATION_TYPES } from '../../utils/constants';
 import { formatDate, todayInputValue } from '../../utils/format';
 
 const EMPTY_FORM = {
@@ -17,7 +17,6 @@ const EMPTY_FORM = {
   examinationType: 'Unit Test 1',
   branchId: '',
   academicYear: 'First Year',
-  section: 'A',
   examinationDate: todayInputValue(),
   subjects: [{ subjectName: '', maximumMarks: 100 }],
 };
@@ -29,6 +28,8 @@ const ExaminationManagement = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [branchFilter, setBranchFilter] = useState('');
+  const [yearFilter, setYearFilter] = useState('');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -38,12 +39,14 @@ const ExaminationManagement = () => {
   const [deleting, setDeleting] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const load = async (q = search, status = statusFilter) => {
+  const load = async (q = search, status = statusFilter, branch = branchFilter, year = yearFilter) => {
     setLoading(true);
     try {
       const params = {};
       if (q) params.search = q;
       if (status) params.status = status;
+      if (branch) params.branchId = branch;
+      if (year) params.academicYear = year;
       const data = await examinationService.list(params);
       setExaminations(data.examinations);
     } catch (err) {
@@ -76,7 +79,6 @@ const ExaminationManagement = () => {
       examinationType: exam.examinationType,
       branchId: exam.branchId?._id || '',
       academicYear: exam.academicYear,
-      section: exam.section,
       examinationDate: exam.examinationDate ? new Date(exam.examinationDate).toISOString().slice(0, 10) : '',
       subjects: exam.subjects.map((s) => ({ subjectName: s.subjectName, maximumMarks: s.maximumMarks })),
     });
@@ -163,7 +165,7 @@ const ExaminationManagement = () => {
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
-              load(e.target.value, statusFilter);
+              load(e.target.value, statusFilter, branchFilter, yearFilter);
             }}
           />
           <select
@@ -171,12 +173,38 @@ const ExaminationManagement = () => {
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
-              load(search, e.target.value);
+              load(search, e.target.value, branchFilter, yearFilter);
             }}
           >
             <option value="">All Statuses</option>
             <option value="Draft">Draft</option>
             <option value="Published">Published</option>
+          </select>
+          <select
+            className="input max-w-[180px]"
+            value={branchFilter}
+            onChange={(e) => {
+              setBranchFilter(e.target.value);
+              load(search, statusFilter, e.target.value, yearFilter);
+            }}
+          >
+            <option value="">All Branches</option>
+            {branches.map((branch) => (
+              <option key={branch._id} value={branch._id}>{branch.branchCode}</option>
+            ))}
+          </select>
+          <select
+            className="input max-w-[160px]"
+            value={yearFilter}
+            onChange={(e) => {
+              setYearFilter(e.target.value);
+              load(search, statusFilter, branchFilter, e.target.value);
+            }}
+          >
+            <option value="">All Years</option>
+            {ACADEMIC_YEARS.map((year) => (
+              <option key={year} value={year}>{year}</option>
+            ))}
           </select>
         </div>
         <button className="btn-primary" onClick={openCreate}>
@@ -204,7 +232,7 @@ const ExaminationManagement = () => {
                 <th className="table-head">Examination</th>
                 <th className="table-head">Type</th>
                 <th className="table-head">Branch</th>
-                <th className="table-head">Year / Section</th>
+                <th className="table-head">Academic Year</th>
                 <th className="table-head">Date</th>
                 <th className="table-head">Subjects</th>
                 <th className="table-head">Results</th>
@@ -219,7 +247,7 @@ const ExaminationManagement = () => {
                   <td className="table-cell">{exam.examinationType}</td>
                   <td className="table-cell">{exam.branchId?.branchName || '—'}</td>
                   <td className="table-cell">
-                    {exam.academicYear} · {exam.section}
+                    {exam.academicYear}
                   </td>
                   <td className="table-cell">{formatDate(exam.examinationDate)}</td>
                   <td className="table-cell">{exam.subjects.length}</td>
@@ -287,14 +315,6 @@ const ExaminationManagement = () => {
               <select className="input" value={form.academicYear} onChange={(e) => setForm({ ...form, academicYear: e.target.value })}>
                 {ACADEMIC_YEARS.map((y) => (
                   <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label">Section</label>
-              <select className="input" value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}>
-                {SECTIONS.map((s) => (
-                  <option key={s} value={s}>Section {s}</option>
                 ))}
               </select>
             </div>

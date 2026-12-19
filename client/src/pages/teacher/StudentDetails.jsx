@@ -34,7 +34,6 @@ const StudentDetails = () => {
     ['Phone', student.phone],
     ['Branch', student.branchId?.branchName || '—'],
     ['Academic Year', student.academicYear],
-    ['Section', student.section],
     ['Date of Birth', formatDate(student.dateOfBirth)],
     ['Gender', student.gender],
     ['Address', student.address || '—'],
@@ -51,7 +50,7 @@ const StudentDetails = () => {
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-extrabold text-navy-900">{student.fullName}</h2>
           <p className="text-sm text-slate-500">
-            {student.rollNumber} · {student.branchId?.branchName || '—'} · {student.academicYear} · Section {student.section}
+            {student.rollNumber} · {student.branchId?.branchName || '—'} · {student.academicYear}
           </p>
         </div>
         <div className="flex gap-2">

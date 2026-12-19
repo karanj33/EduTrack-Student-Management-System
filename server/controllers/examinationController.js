@@ -76,13 +76,13 @@ const getExamination = asyncHandler(async (req, res) => {
 
 // POST /api/examinations
 const createExamination = asyncHandler(async (req, res) => {
-  const { examinationName, examinationType, branchId, academicYear, section, subjects, examinationDate } =
+  const { examinationName, examinationType, branchId, academicYear, subjects, examinationDate } =
     req.body || {};
 
-  if (!examinationName || !examinationType || !branchId || !academicYear || !section || !examinationDate) {
+  if (!examinationName || !examinationType || !branchId || !academicYear || !examinationDate) {
     return res.status(400).json({
       success: false,
-      message: 'Examination name, type, branch, academic year, section and date are required',
+      message: 'Examination name, type, branch, academic year and date are required',
     });
   }
 
@@ -105,7 +105,7 @@ const createExamination = asyncHandler(async (req, res) => {
     examinationType,
     branchId: branch._id,
     academicYear,
-    section,
+    section: 'A',
     subjects: normalizeSubjects(subjects),
     examinationDate,
     status: 'Draft',
