@@ -176,8 +176,8 @@ recorded). Result percentage = Total Obtained ÷ Total Maximum × 100.
 account.
 
 ```bash
-git clone <your-repo-url>
-cd edutrack
+git clone https://github.com/karanj33/EduTrack-Student-Management-System.git
+cd EduTrack-Student-Management-System
 ```
 
 ### Backend
@@ -306,7 +306,27 @@ The API suite (`server/tests/api.test.js`) runs the Express app against
 accounts and academic records. Neither suite writes to Atlas. See
 [TESTING.md](./TESTING.md) for the latest verified results.
 
-## 16. Screenshots
+## 16. AI development experience — Code0
+
+Code0 was used as an AI development and review assistant for EduTrack. Specific
+tasks included:
+
+1. **Safe GitHub preparation:** reviewed Git history, ignored files, tracked
+   files and environment configuration before uploading the project.
+2. **Secret and environment review:** confirmed that MongoDB credentials and
+   JWT configuration were kept out of Git and documented with placeholder
+   `.env.example` files.
+3. **Documentation and repository review:** prepared and improved `README.md`,
+   `TESTING.md` and `CODE0_USAGE.md` for assessment submission.
+4. **UI cleanup:** identified and removed the demo-access notice from the login
+   page.
+5. **Testing and verification:** ran frontend build checks and backend health
+   checks, and helped verify the final repository contents and application
+   screenshots.
+
+See [CODE0_USAGE.md](./CODE0_USAGE.md) for the complete usage record.
+
+## 17. Screenshots
 
 ### Login
 
@@ -332,7 +352,7 @@ production database contents.
 
 ![EduTrack student profile](./screenshots/student-profile.png)
 
-## 17. Known limitations
+## 18. Known limitations
 
 - JWT logout is stateless (the client discards the token); there is no server
   token blacklist. Tokens expire after `JWT_EXPIRE` (default 7 days).
@@ -348,16 +368,12 @@ production database contents.
 - No automated screenshot capture or browser visual regression suite is
   included.
 
-## 18. Current verification status
+## 19. Current verification status
 
 The current worktree passes 31 backend API integration tests, the teacher
 seed-safety test, and the frontend production build. The running API health
 endpoint and Vite proxy also respond. These checks do not verify production
 database contents or live student credentials; see [TESTING.md](./TESTING.md).
-
-## 19. Code0 development activities
-
-Code0 extension use has **not yet been verified or completed**. Do not claim the assistant's review as Code0 usage. See [CODE0_USAGE.md](./CODE0_USAGE.md) for the honest status and steps to record actual extension activity.
 
 ## 20. Repository contents
 
