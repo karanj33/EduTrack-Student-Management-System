@@ -6,16 +6,16 @@ const calculateAttendance = require('../utils/calculateAttendance');
 const { escapeRegExp, isValidObjectId, normalizeToDay, isFutureDate } = require('../utils/validate');
 const ATTENDANCE_STATUSES = ['Present', 'Absent', 'Late', 'Leave'];
 
-// GET /api/attendance/students?branchId=&academicYear=&section=&date=
+// GET /api/attendance/students?branchId=&academicYear=&date=
 // Returns the active students of a cohort, merged with any attendance
 // already saved for the given date (so the teacher can edit it).
 const getAttendanceStudents = asyncHandler(async (req, res) => {
-  const { branchId, academicYear, section, date } = req.query;
+  const { branchId, academicYear, date } = req.query;
 
-  if (!branchId || !academicYear || !section) {
+  if (!branchId || !academicYear) {
     return res.status(400).json({
       success: false,
-      message: 'branchId, academicYear and section are required to load students',
+      message: 'branchId and academicYear are required to load students',
     });
   }
 
@@ -26,7 +26,6 @@ const getAttendanceStudents = asyncHandler(async (req, res) => {
   const students = await Student.find({
     branchId,
     academicYear,
-    section,
     isArchived: false,
   })
     .populate('branchId', 'branchName branchCode')
@@ -54,7 +53,7 @@ const getAttendanceStudents = asyncHandler(async (req, res) => {
   res.json({ success: true, count: data.length, students: data });
 });
 
-// GET /api/attendance?branchId=&academicYear=&section=&date=&search=&page=&limit=
+// GET /api/attendance?branchId=&academicYear=&date=&search=&page=&limit=
 const getAttendance = asyncHandler(async (req, res) => {
   const { branchId, academicYear, section, date, search, page = 1, limit = 20 } = req.query;
 
@@ -141,12 +140,12 @@ const getHistory = asyncHandler(async (req, res) => {
 // Upserts one record per student for the date: existing records are updated,
 // never duplicated (enforced by the unique { studentId, attendanceDate } index).
 const bulkSave = asyncHandler(async (req, res) => {
-  const { branchId, academicYear, section, attendanceDate, records } = req.body || {};
+  const { branchId, academicYear, attendanceDate, records } = req.body || {};
 
-  if (!branchId || !academicYear || !section || !attendanceDate || !Array.isArray(records)) {
+  if (!branchId || !academicYear || !attendanceDate || !Array.isArray(records)) {
     return res.status(400).json({
       success: false,
-      message: 'branchId, academicYear, section, attendanceDate and a records array are required',
+      message: 'branchId, academicYear, attendanceDate and a records array are required',
     });
   }
 
@@ -196,12 +195,11 @@ const bulkSave = asyncHandler(async (req, res) => {
     }
     if (
       student.branchId.toString() !== branchId.toString() ||
-      student.academicYear !== academicYear ||
-      student.section !== section
+      student.academicYear !== academicYear
     ) {
       return res.status(400).json({
         success: false,
-        message: `Student ${student.rollNumber} does not belong to the selected branch/year/section`,
+        message: `Student ${student.rollNumber} does not belong to the selected branch/year`,
       });
     }
 
@@ -211,7 +209,7 @@ const bulkSave = asyncHandler(async (req, res) => {
         $set: {
           branchId: branch._id,
           academicYear,
-          section,
+          section: student.section,
           status,
           markedBy: req.user._id,
         },

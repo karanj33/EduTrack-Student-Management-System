@@ -7,7 +7,7 @@ import Spinner from '../../components/common/Spinner';
 import EmptyState from '../../components/common/EmptyState';
 import Badge from '../../components/common/Badge';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
-import { ACADEMIC_YEARS, SECTIONS } from '../../utils/constants';
+import { ACADEMIC_YEARS } from '../../utils/constants';
 import { formatDate, todayInputValue } from '../../utils/format';
 
 const AttendanceManagement = () => {
@@ -19,7 +19,6 @@ const AttendanceManagement = () => {
   const [cohort, setCohort] = useState({
     branchId: '',
     academicYear: 'First Year',
-    section: 'A',
     date: todayInputValue(),
   });
   const [rows, setRows] = useState([]);
@@ -50,7 +49,6 @@ const AttendanceManagement = () => {
       const data = await attendanceService.students({
         branchId: cohort.branchId,
         academicYear: cohort.academicYear,
-        section: cohort.section,
         date: cohort.date,
       });
       setRows(
@@ -62,7 +60,7 @@ const AttendanceManagement = () => {
         }))
       );
       if (data.students.length === 0) {
-        toast.info('No active students found for this branch, year and section.');
+        toast.info('No active students found for this branch and year.');
       }
     } catch (err) {
       toast.error(apiErrorMessage(err, 'Could not load students.'));
@@ -87,7 +85,6 @@ const AttendanceManagement = () => {
       const data = await attendanceService.bulkSave({
         branchId: cohort.branchId,
         academicYear: cohort.academicYear,
-        section: cohort.section,
         attendanceDate: cohort.date,
         records: rows.map((r) => ({ studentId: r.studentId, status: r.status })),
       });
@@ -158,7 +155,7 @@ const AttendanceManagement = () => {
         onClose={() => setConfirmSave(false)}
         onConfirm={confirmAndSave}
         title="Save attendance?"
-        message={`Save attendance for ${rows.length} student(s) in ${cohort.academicYear}, Section ${cohort.section} on ${formatDate(cohort.date)}? Existing records for this date will be updated.`}
+        message={`Save attendance for ${rows.length} student(s) in ${cohort.academicYear} on ${formatDate(cohort.date)}? Existing records for this date will be updated.`}
         confirmLabel="Save Attendance"
         loading={saving}
       />
@@ -166,7 +163,7 @@ const AttendanceManagement = () => {
       {tab === 'mark' ? (
         <>
           {/* Cohort selectors */}
-          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <label className="label">Branch</label>
               <select
@@ -195,18 +192,6 @@ const AttendanceManagement = () => {
               </select>
             </div>
             <div>
-              <label className="label">Section</label>
-              <select
-                className="input"
-                value={cohort.section}
-                onChange={(e) => setCohort({ ...cohort, section: e.target.value })}
-              >
-                {SECTIONS.map((s) => (
-                  <option key={s} value={s}>Section {s}</option>
-                ))}
-              </select>
-            </div>
-            <div>
               <label className="label">Date</label>
               <input
                 type="date"
@@ -228,7 +213,7 @@ const AttendanceManagement = () => {
           ) : rows.length === 0 ? (
             <EmptyState
               title="No students loaded"
-              message="Select a branch, academic year, section and date, then click Load Students to mark attendance."
+              message="Select a branch, academic year and date, then click Load Students to mark attendance."
             />
           ) : (
             <div className="card overflow-x-auto">
@@ -262,7 +247,7 @@ const AttendanceManagement = () => {
                     <tr key={row.studentId} className="transition hover:bg-navy-50/50">
                       <td className="table-cell">{row.rollNumber}</td>
                       <td className="table-cell font-semibold text-navy-900">{row.fullName}</td>
-                      <td className="table-cell">{cohort.academicYear} · Section {cohort.section}</td>
+                      <td className="table-cell">{cohort.academicYear}</td>
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
                           <button
@@ -415,7 +400,7 @@ const AttendanceManagement = () => {
                     <th className="table-head">Roll Number</th>
                     <th className="table-head">Student Name</th>
                     <th className="table-head">Branch</th>
-                    <th className="table-head">Year / Section</th>
+                    <th className="table-head">Academic Year</th>
                     <th className="table-head">Status</th>
                   </tr>
                 </thead>
@@ -427,7 +412,7 @@ const AttendanceManagement = () => {
                       <td className="table-cell font-semibold text-navy-900">{record.studentId?.fullName || '—'}</td>
                       <td className="table-cell">{record.branchId?.branchName || '—'}</td>
                       <td className="table-cell">
-                        {record.academicYear} · {record.section}
+                        {record.academicYear}
                       </td>
                       <td className="table-cell">
                         <Badge value={record.status} />
