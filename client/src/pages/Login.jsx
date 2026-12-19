@@ -94,11 +94,6 @@ const Login = () => {
           {loading ? 'Signing in…' : 'Sign In'}
         </button>
       </form>
-
-      <p className="mt-5 rounded-lg bg-navy-50 px-4 py-3 text-xs leading-relaxed text-navy-800">
-        <span className="font-semibold">Demo access:</span> use the teacher account created by the seed script
-        (see README), or the student credentials provided by your teacher.
-      </p>
     </div>
   );
 };
