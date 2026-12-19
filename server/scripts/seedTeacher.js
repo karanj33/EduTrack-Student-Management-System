@@ -56,13 +56,17 @@ const seed = async () => {
     console.log(`Teacher account created: ${email}`);
   }
 
-  const branchCount = await Branch.countDocuments();
-  if (branchCount === 0) {
-    await Branch.insertMany(SAMPLE_BRANCHES);
-    console.log(`Seeded ${SAMPLE_BRANCHES.length} sample branches.`);
-  } else {
-    console.log(`Branches already exist (${branchCount}) — skipping branch seeding.`);
+  let seededBranches = 0;
+  for (const branch of SAMPLE_BRANCHES) {
+    const result = await Branch.updateOne(
+      { branchCode: branch.branchCode },
+      { $setOnInsert: branch },
+      { upsert: true }
+    );
+    if (result.upsertedCount === 1) seededBranches += 1;
   }
+  const branchCount = await Branch.countDocuments();
+  console.log(`Branch setup complete (${branchCount} total, ${seededBranches} newly added).`);
 
   await mongoose.disconnect();
   console.log('Seeding complete.');
